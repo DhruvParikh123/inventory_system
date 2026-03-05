@@ -1,0 +1,33 @@
+{% extends 'inventory/base.html' %}
+{% block title %}{{ title }} — SalonIQ{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block topbar_actions %}
+<button onclick="history.back()" class="btn btn-outline-secondary btn-sm">
+  <i class="fas fa-arrow-left me-1"></i>Back
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="table-card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <hr>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger"><i class="fas fa-save me-1"></i>Save</button>
+          <button type="button" onclick="history.back()" class="btn btn-outline-secondary">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

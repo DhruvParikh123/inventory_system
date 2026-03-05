@@ -1,0 +1,77 @@
+{% extends 'inventory/base.html' %}
+{% block title %}In-Use Inventory — SalonIQ{% endblock %}
+{% block page_title %}In-Use Inventory{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'in_use_inventory_create' %}" class="btn btn-danger btn-sm">
+  <i class="fas fa-plus me-1"></i>Mark In-Use
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Currently In Use -->
+<div class="table-card mb-4">
+  <h6 class="fw-bold mb-3 text-warning"><i class="fas fa-spinner me-1"></i>Currently In Use ({{ active_items.count }})</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-warning">
+        <tr>
+          <th>#</th><th>Product</th><th>Qty Taken</th><th>Service</th>
+          <th>Taken By</th><th>Taken On</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in active_items %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="fw-semibold">{{ item.product.name }}</td>
+          <td><span class="badge bg-warning text-dark fs-6">{{ item.quantity_taken }} {{ item.product.unit }}</span></td>
+          <td>{{ item.service_name|default:"—" }}</td>
+          <td>{{ item.taken_by.username|default:"—" }}</td>
+          <td>{{ item.taken_on|date:"d M Y H:i" }}</td>
+          <td>
+            <a href="{% url 'in_use_inventory_return' item.pk %}" class="btn btn-action btn-success">
+              <i class="fas fa-undo me-1"></i>Return
+            </a>
+            <a href="{% url 'in_use_inventory_delete' item.pk %}" class="btn btn-action btn-outline-danger">
+              <i class="fas fa-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-3 text-muted">No items currently in use.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Returned Items -->
+<div class="table-card">
+  <h6 class="fw-bold mb-3 text-success"><i class="fas fa-check me-1"></i>Returned Items ({{ returned_items.count }})</h6>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Product</th><th>Taken</th><th>Returned</th>
+          <th>Consumed</th><th>Service</th><th>Staff</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in returned_items %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.quantity_taken }} {{ item.product.unit }}</td>
+          <td>{{ item.quantity_returned }} {{ item.product.unit }}</td>
+          <td><span class="badge bg-danger">{{ item.quantity_consumed }} {{ item.product.unit }}</span></td>
+          <td>{{ item.service_name|default:"—" }}</td>
+          <td>{{ item.taken_by.username|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center py-3 text-muted">No returned items.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

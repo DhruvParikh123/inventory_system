@@ -1,0 +1,75 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Order {{ order.order_number }} — SalonIQ{% endblock %}
+{% block page_title %}Order Detail{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'order_list' %}" class="btn btn-outline-secondary btn-sm me-2">
+  <i class="fas fa-arrow-left me-1"></i>Back
+</a>
+<a href="{% url 'order_edit' order.pk %}" class="btn btn-warning btn-sm">
+  <i class="fas fa-edit me-1"></i>Edit
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="table-card">
+      <h6 class="fw-bold mb-3 text-muted text-uppercase" style="font-size:.75rem;letter-spacing:1px;">Order Info</h6>
+      <table class="table table-sm">
+        <tr><th>Order #</th><td class="fw-bold">{{ order.order_number }}</td></tr>
+        <tr><th>Distributor</th><td>{{ order.distributor.name }}</td></tr>
+        <tr><th>Order Date</th><td>{{ order.order_date|date:"d M Y" }}</td></tr>
+        <tr><th>Expected Date</th><td>{{ order.expected_date|date:"d M Y"|default:"—" }}</td></tr>
+        <tr><th>Received Date</th><td>{{ order.received_date|date:"d M Y"|default:"—" }}</td></tr>
+        <tr><th>Ordered By</th><td>{{ order.ordered_by.username|default:"—" }}</td></tr>
+        <tr><th>Status</th>
+          <td>
+            <span class="badge
+              {% if order.status == 'received' %}bg-success
+              {% elif order.status == 'pending' %}bg-warning text-dark
+              {% elif order.status == 'confirmed' %}bg-info
+              {% elif order.status == 'shipped' %}bg-primary
+              {% else %}bg-danger{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+        </tr>
+        <tr><th>Total</th><td class="fw-bold fs-5">₹{{ order.total_amount }}</td></tr>
+      </table>
+      {% if order.notes %}<p class="text-muted small">{{ order.notes }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="table-card">
+      <h6 class="fw-bold mb-3">Order Items</h6>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Received</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td><small class="text-muted">{{ item.product.sku }}</small></td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.unit_price }}</td>
+              <td>{{ item.received_qty }}</td>
+              <td class="fw-bold">₹{{ item.subtotal }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted">No items.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="table-dark">
+              <th colspan="5" class="text-end">Total</th>
+              <th>₹{{ order.total_amount }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

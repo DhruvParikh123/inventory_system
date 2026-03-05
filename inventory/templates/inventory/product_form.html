@@ -1,0 +1,92 @@
+{% extends 'inventory/base.html' %}
+{% block title %}{{ title }} — SalonIQ{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">
+  <i class="fas fa-arrow-left me-1"></i>Back
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="table-card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Product Name *</label>
+            {{ form.name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">SKU *</label>
+            {{ form.sku }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Category</label>
+            {{ form.category }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Distributor</label>
+            {{ form.distributor }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Unit</label>
+            {{ form.unit }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Purchase Price (₹)</label>
+            {{ form.purchase_price }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Selling Price (₹)</label>
+            {{ form.selling_price }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Current Stock</label>
+            {{ form.current_stock }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Min Stock Alert</label>
+            {{ form.min_stock_alert }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Product Image</label>
+            {{ form.image }}
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Description</label>
+            {{ form.description }}
+          </div>
+          <div class="col-md-6">
+            <div class="form-check form-switch">
+              {{ form.is_for_sale }}
+              <label class="form-check-label fw-semibold ms-2">Available for Sale</label>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-check form-switch">
+              {{ form.is_for_use }}
+              <label class="form-check-label fw-semibold ms-2">Used in Salon Services</label>
+            </div>
+          </div>
+        </div>
+        {% if form.errors %}
+        <div class="alert alert-danger mt-3">
+          {% for field, errors in form.errors.items %}
+          <div><strong>{{ field }}:</strong> {{ errors|join:", " }}</div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <hr>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-danger">
+            <i class="fas fa-save me-1"></i>Save Product
+          </button>
+          <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'inventory/base.html' %}
+{% block title %}Invoice {{ sale.invoice_number }} — SalonIQ{% endblock %}
+{% block page_title %}Sale Detail{% endblock %}
+{% block topbar_actions %}
+<a href="{% url 'sale_list' %}" class="btn btn-outline-secondary btn-sm me-2">
+  <i class="fas fa-arrow-left me-1"></i>Back
+</a>
+<button onclick="window.print()" class="btn btn-outline-primary btn-sm">
+  <i class="fas fa-print me-1"></i>Print Invoice
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="table-card">
+      <h6 class="fw-bold mb-3 text-muted text-uppercase" style="font-size:.75rem;letter-spacing:1px;">Sale Info</h6>
+      <table class="table table-sm">
+        <tr><th>Invoice #</th><td class="fw-bold">{{ sale.invoice_number }}</td></tr>
+        <tr><th>Customer</th><td>{{ sale.customer_name }}</td></tr>
+        <tr><th>Phone</th><td>{{ sale.customer_phone|default:"—" }}</td></tr>
+        <tr><th>Sale Date</th><td>{{ sale.sale_date|date:"d M Y" }}</td></tr>
+        <tr><th>Sold By</th><td>{{ sale.sold_by.username|default:"—" }}</td></tr>
+        <tr><th>Payment</th><td><span class="badge bg-secondary">{{ sale.get_payment_method_display }}</span></td></tr>
+        <tr><th>Discount</th><td>₹{{ sale.discount }}</td></tr>
+        <tr><th>Total</th><td class="fw-bold fs-5 text-success">₹{{ sale.total_amount }}</td></tr>
+      </table>
+      {% if sale.notes %}<p class="text-muted small">{{ sale.notes }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="table-card">
+      <h6 class="fw-bold mb-3">Items Sold</h6>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr><th>Product</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>
+            {% for item in sale.sale_items.all %}
+            <tr>
+              <td>{{ item.product.name }}</td>
+              <td><small class="text-muted">{{ item.product.sku }}</small></td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.unit_price }}</td>
+              <td class="fw-bold">₹{{ item.subtotal }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No items.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="4" class="text-end">Discount</th><td>- ₹{{ sale.discount }}</td></tr>
+            <tr class="table-dark"><th colspan="4" class="text-end">Total</th><th>₹{{ sale.total_amount }}</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Salon Inventory{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+  :root { --sidebar-w: 260px; }
+  body { background: #f0f2f5; font-family: 'Segoe UI', sans-serif; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100vh; width: var(--sidebar-w);
+    background: linear-gradient(160deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+    overflow-y: auto; z-index: 1000; transition: .3s;
+  }
+  .sidebar .brand {
+    padding: 1.5rem 1.2rem;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .sidebar .brand h5 { color: #e94560; margin: 0; font-weight: 700; letter-spacing: 1px; }
+  .sidebar .brand small { color: rgba(255,255,255,.5); font-size: .75rem; }
+  .sidebar .nav-link {
+    color: rgba(255,255,255,.7); padding: .6rem 1.2rem;
+    border-radius: 8px; margin: 2px 8px; transition: .2s; font-size: .88rem;
+  }
+  .sidebar .nav-link:hover, .sidebar .nav-link.active {
+    background: rgba(233,69,96,.2); color: #e94560;
+  }
+  .sidebar .nav-link i { width: 20px; margin-right: 8px; }
+  .sidebar .nav-section {
+    color: rgba(255,255,255,.3); font-size: .7rem; text-transform: uppercase;
+    letter-spacing: 1px; padding: .8rem 1.4rem .3rem;
+  }
+  .main-content { margin-left: var(--sidebar-w); padding: 0; }
+  .topbar {
+    background: #fff; padding: .8rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 999;
+  }
+  .topbar h4 { margin: 0; font-weight: 600; color: #1a1a2e; font-size: 1.1rem; }
+  .page-body { padding: 1.5rem; }
+  .stat-card { border-radius: 12px; border: none; transition: transform .2s; }
+  .stat-card:hover { transform: translateY(-3px); }
+  .table-card { background: #fff; border-radius: 12px; padding: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .badge-status { font-size: .75rem; padding: .35em .65em; }
+  .btn-action { padding: .25rem .5rem; font-size: .8rem; }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="brand">
+    <h5><i class="fas fa-cut me-2"></i>SalonIQ</h5>
+    <small>Inventory Management</small>
+  </div>
+  <nav class="mt-2">
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-home"></i> Dashboard
+    </a>
+    <div class="nav-section">Inventory</div>
+    <a href="{% url 'product_list' %}" class="nav-link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-box-open"></i> Product Menu
+    </a>
+    <a href="{% url 'sales_inventory_list' %}" class="nav-link {% if 'sales_inventory' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-shopping-bag"></i> Sales Inventory
+    </a>
+    <a href="{% url 'use_inventory_list' %}" class="nav-link {% if 'use_inventory' in request.resolver_match.url_name and 'in_use' not in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-flask"></i> Use Inventory
+    </a>
+    <a href="{% url 'in_use_inventory_list' %}" class="nav-link {% if 'in_use' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-spinner"></i> In-Use Inventory
+    </a>
+    <div class="nav-section">Orders & Sales</div>
+    <a href="{% url 'order_list' %}" class="nav-link {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-clipboard-list"></i> Product Orders
+    </a>
+    <a href="{% url 'distributor_list' %}" class="nav-link {% if 'distributor' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-truck"></i> Distributors
+    </a>
+    <a href="{% url 'sale_list' %}" class="nav-link {% if 'sale' in request.resolver_match.url_name and 'inventory' not in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fas fa-receipt"></i> Sell Products
+    </a>
+  </nav>
+  <div class="mt-auto p-3" style="position:absolute;bottom:0;width:100%;">
+    <div class="d-flex align-items-center">
+      <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center me-2"
+           style="width:32px;height:32px;">
+        <span class="text-white fw-bold" style="font-size:.8rem;">{{ user.username|first|upper }}</span>
+      </div>
+      <div>
+        <div class="text-white" style="font-size:.82rem;">{{ user.username }}</div>
+        <a href="{% url 'logout' %}" class="text-danger" style="font-size:.75rem;">Logout</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+  <div class="topbar">
+    <h4>{% block page_title %}Dashboard{% endblock %}</h4>
+    <div>{% block topbar_actions %}{% endblock %}</div>
+  </div>
+  <div class="page-body">
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert">
+        {{ msg }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
